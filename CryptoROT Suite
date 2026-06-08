@@ -1,0 +1,113 @@
+import os
+
+def mostrar_menu():
+    """Muestra el menú de opciones de CryptoROT Suite."""
+    print("\n" + "="*35)
+    print("      🔄 CRYPTOROT SUITE v1.0      ")
+    print("="*35)
+    print("1. Transformar mensaje (ROT13)")
+    print("2. Ver Historial en Consola")
+    print("3. Limpiar Historial")
+    print("4. Exportar Historial a TXT")
+    print("5. Salir")
+    print("="*35)
+
+def aplicar_rot13(texto):
+    """
+    Aplica la rotación de 13 posiciones.
+    Soporta MAYÚSCULAS y minúsculas sin perder formato (Actividad 1).
+    """
+    resultado = ""
+    
+    for caracter in texto:
+        if caracter.isalpha():
+            # Determina si la base ASCII es 'A' (65) o 'a' (97) (Actividad 1)
+            base = 65 if caracter.isupper() else 97
+            # Aplicar rotación pura de 13 posiciones
+            codigo = (ord(caracter) - base + 13) % 26
+            resultado += chr(codigo + base)
+        else:
+            # Números, espacios y símbolos se quedan exactamente igual (Actividad 1)
+            resultado += caracter
+            
+    return resultado
+
+def mostrar_historial(historial, contador):
+    """Muestra los registros en consola y las estadísticas (Actividad 3)."""
+    print("\n================ HISTORIAL ================")
+    if not historial:
+        print("No existen registros en la sesión actual.")
+    else:
+        for idx, registro in enumerate(historial, 1):
+            print(f"[{idx}] Entrada  : {registro['original']}")
+            print(f"    Resultado: {registro['resultado']}")
+            print("-" * 43)
+            
+    # Actividad 3: Contador de operaciones / Estadísticas
+    print(f"📊 Total de mensajes procesados en la sesión: {contador}")
+
+def exportar_a_txt(historial):
+    """Guarda de forma permanente el historial en un archivo TXT (Actividad 4)."""
+    if not historial:
+        print("\n📭 No hay datos en el historial para exportar.")
+        return
+        
+    nombre_archivo = "historial_rot13.txt"
+    try:
+        with open(nombre_archivo, "w", encoding="utf-8") as archivo:
+            archivo.write("===========================================\n")
+            archivo.write("       CRYPTOROT SUITE - REPORT LOG        \n")
+            archivo.write("===========================================\n\n")
+            for idx, registro in enumerate(historial, 1):
+                archivo.write(f"Registro #{idx}\n")
+                archivo.write(f"Original : {registro['original']}\n")
+                archivo.write(f"Resultado: {registro['resultado']}\n")
+                archivo.write("-" * 43 + "\n")
+        print(f"\n💾 ¡Éxito! Archivo guardado en: {os.path.abspath(nombre_archivo)}")
+    except Exception as e:
+        print(f"\n❌ Error crítico al escribir el archivo: {e}")
+
+def principal():
+    """Flujo principal de la aplicación."""
+    historial = []
+    contador_operaciones = 0 # Actividad 3
+    
+    while True:
+        mostrar_menu()
+        opcion = input("Seleccione una opción (1-5): ").strip()
+        
+        if opcion == "1":
+            mensaje = input("\nDigite el mensaje a transformar: ")
+            
+            # Al ser simétrico, la misma función cifra y descifra
+            resultado = aplicar_rot13(mensaje)
+            contador_operaciones += 1 # Incrementa contador
+            
+            print("\n✨ Resultado de la transformación:")
+            print(f"👉 {resultado}")
+            
+            # Guardar estructura en la lista
+            historial.append({
+                "original": mensaje,
+                "resultado": resultado
+            })
+            
+        elif opcion == "2":
+            mostrar_historial(historial, contador_operaciones)
+            
+        elif opcion == "3":
+            # Actividad 2: Limpiar Historial
+            historial.clear()
+            print("\n🧹 El historial en memoria ha sido vaciado.")
+            
+        elif opcion == "4":
+            exportar_a_txt(historial)
+            
+        elif opcion == "5":
+            print("\n🚪 Finalizando CryptoROT Suite. ¡Sigue explorando la criptografía!")
+            break
+        else:
+            print("\n⚠️ Opción inválida. Intente de nuevo (1-5).")
+
+if __name__ == "__main__":
+    principal()
